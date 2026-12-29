@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>FINORA — Personal Finance for Sri Lanka</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/tour.css" />
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- AUTH VIEW -->
+  <main id="auth-view" class="auth-shell">
+    <div class="auth-topbar">
+      <div class="brand">
+        <span class="brand-mark brand-ring-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="38" height="38">
+            <rect width="100" height="100" rx="24" fill="#000000"/>
+            <circle cx="50" cy="50" r="36" fill="none" stroke="#097355" stroke-width="9.5" pathLength="100" stroke-dasharray="70 30" transform="rotate(35 50 50)"/>
+            <circle cx="50" cy="50" r="36" fill="none" stroke="#B8DBD3" stroke-width="9.5" pathLength="100" stroke-dasharray="17 83" transform="rotate(-68 50 50)"/>
+            <g fill="#B8DBD3">
+              <polygon points="35,39 46,34 46,69 35,69"/>
+              <polygon points="49,33 67,26 67,36 49,43"/>
+            </g>
+            <polygon fill="#097355" points="49,49 61,45 61,55 49,59"/>
+          </svg>
+        </span>
+        <div>
+          <div class="brand-name brand-wordmark" aria-label="FINORA">
+            <span class="wm-green">FIN</span><svg class="wm-ring" viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(20 20)"><path d="M 1.4 -13.9 A 14 14 0 1 1 -2.9 13.7" fill="none" stroke="#097355" stroke-width="6.2"/><path d="M -4.6 13.2 A 14 14 0 0 1 -9.4 -10.4" fill="none" stroke="#B8DBD3" stroke-width="6.2"/><path d="M -8.0 -11.5 A 14 14 0 0 1 -1.4 -13.9" fill="none" stroke="#000000" stroke-width="6.2"/></g></svg><span class="wm-black">R</span><span class="wm-green">A</span>
+          </div>
+          <div class="brand-sub">Sri Lanka Personal Finance</div>
+        </div>
+      </div>
+      <div class="auth-topbar-actions">
+        <button id="auth-snow-toggle" class="icon-btn active-snow" type="button" title="Toggle Christmas snow" aria-label="Toggle Christmas snow">❄️</button>
+        <button id="auth-theme-toggle" class="icon-btn" type="button" title="Toggle day/night theme" aria-label="Toggle day/night theme">🌙</button>
+      </div>
+    </div>
+
+    <section class="auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="tab-btn active" type="button" role="tab" aria-selected="true">Sign In</button>
+        <button id="tab-register" class="tab-btn" type="button" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <h1 id="auth-title">Welcome back</h1>
+      <p id="auth-subtitle" class="muted">Track your LKR accounts, cards, cash, budgets, and goals in one secure place.</p>
+
+      <div id="auth-error" class="alert alert-danger hidden" role="alert"></div>
+
+      <form id="auth-form" novalidate>
+        <div id="name-field" class="field hidden">
+          <label for="auth-name">Full name</label>
+          <input id="auth-name" type="text" autocomplete="name" placeholder="e.g. Nimal Perera" />
+        </div>
+        <div class="field">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" type="password" autocomplete="current-password" required placeholder="At least 8 characters" />
+        </div>
+        <button id="auth-submit" class="btn btn-primary btn-block" type="submit">Sign In</button>
+      </form>
+
+      <div class="auth-footnotes">
+        <span>Default currency: <strong>LKR (Rs.)</strong></span>
+        <span>•</span>
+        <span>Integer-cent accuracy</span>
+        <span>•</span>
+        <span>Private SQLite storage</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- APP SHELL -->
+  <div id="app-view" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="app-sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-top-row">
+        <div class="brand sidebar-brand">
+          <span class="brand-mark brand-ring-mark" aria-hidden="true">
+            <svg viewBox="0 0 100 100" width="38" height="38">
+              <rect width="100" height="100" rx="24" fill="#000000"/>
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#097355" stroke-width="9.5" pathLength="100" stroke-dasharray="70 30" transform="rotate(35 50 50)"/>
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#B8DBD3" stroke-width="9.5" pathLength="100" stroke-dasharray="17 83" transform="rotate(-68 50 50)"/>
+              <g fill="#B8DBD3">
+                <polygon points="35,39 46,34 46,69 35,69"/>
+                <polygon points="49,33 67,26 67,36 49,43"/>
+              </g>
+              <polygon fill="#097355" points="49,49 61,45 61,55 49,59"/>
+            </svg>
+          </span>
+          <div>
+            <div class="brand-name brand-wordmark" aria-label="FINORA">
+              <span class="wm-green">FIN</span><svg class="wm-ring" viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(20 20)"><path d="M 1.4 -13.9 A 14 14 0 1 1 -2.9 13.7" fill="none" stroke="#097355" stroke-width="6.2"/><path d="M -4.6 13.2 A 14 14 0 0 1 -9.4 -10.4" fill="none" stroke="#B8DBD3" stroke-width="6.2"/><path d="M -8.0 -11.5 A 14 14 0 0 1 -1.4 -13.9" fill="none" stroke="#000000" stroke-width="6.2"/></g></svg><span class="wm-black">R</span><span class="wm-green">A</span>
+            </div>
+            <div class="brand-sub">LKR Finance OS</div>
+          </div>
+        </div>
+        <button id="sidebar-close-btn" class="icon-btn sidebar-close-btn" type="button" aria-label="Close navigation menu">✕</button>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="overview" type="button">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/></g></svg></span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="transactions" type="button">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></g></svg></span>
+          <span>Transactions</span>
+        </button>
+        <button class="nav-item" data-view="accounts" type="button">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-6 9 6zM6 12v6M12 12v6M18 12v6M3 21h18"/></g></svg></span>
+          <span>Accounts</span>
+        </button>
+        <button class="nav-item" data-view="budgets" type="button">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 9A9 9 0 1 1 15 3.5M16.5 10.5A5 5 0 1 1 13.5 7.500M12 12l8-8M17 4h3v3"/></g></svg></span>
+          <span>Budgets &amp; Goals</span>
+        </button>
+        <button class="nav-item" data-view="sms" type="button">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2zM12 7v7M9 11l3 3 3-3"/></g></svg></span>
+          <span>SMS Import</span><span id="nav-sms-badge" class="badge hidden">0</span>
+        </button>
+        <button class="nav-item" data-view="settings" type="button">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="19.0,10.1 21.5,10.5 21.5,13.5 19.0,13.9 18.2,15.6 19.8,17.6 17.6,19.8 15.6,18.2 13.9,19.0 13.5,21.5 10.5,21.5 10.1,19.0 8.4,18.2 6.4,19.8 4.2,17.6 5.8,15.6 5.0,13.9 2.5,13.5 2.5,10.5 5.0,10.1 5.8,8.4 4.2,6.4 6.4,4.2 8.4,5.8 10.1,5.0 10.5,2.5 13.5,2.5 13.9,5.0 15.6,5.8 17.6,4.2 19.8,6.4 18.2,8.4"/><circle cx="12" cy="12" r="3"/></g></svg></span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="drawer-quick-toggles">
+          <button id="drawer-snow-btn" class="btn btn-secondary btn-sm" type="button">❄️ Snow</button>
+          <button id="drawer-privacy-btn" class="btn btn-secondary btn-sm" type="button">👁️ Privacy</button>
+        </div>
+        <div class="user-chip">
+          <div id="user-avatar" class="avatar">U</div>
+          <div class="user-chip-meta">
+            <div id="user-display-name" class="user-name">User</div>
+            <div id="user-email-label" class="user-email muted">—</div>
+          </div>
+        </div>
+        <button id="sidebar-logout" class="btn btn-ghost btn-sm btn-block" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="icon-btn hamburger-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="app-sidebar">
+            <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+          <h1 id="page-title">Overview</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="notif-wrap">
+            <button id="notif-toggle" class="icon-btn" type="button" title="System notifications" aria-label="System notifications">🔔<span id="notif-badge" class="notif-dot hidden">0</span></button>
+            <div id="notif-panel" class="notif-panel hidden" role="dialog" aria-label="Notifications">
+              <div class="card-header" style="margin-bottom:0.5rem;">
+                <strong>Notifications</strong>
+                <button id="notif-read-all" class="btn btn-ghost btn-xs" type="button">Mark all read</button>
+              </div>
+              <div id="notif-list" class="notif-list"></div>
+              <button id="notif-open-reports" class="btn btn-secondary btn-sm btn-block" type="button" style="margin-top:0.6rem;">Open Weekly Reports</button>
+            </div>
+          </div>
+          <button id="snow-toggle" class="icon-btn active-snow topbar-extra" type="button" title="Toggle Christmas snow" aria-label="Toggle Christmas snow">❄️</button>
+          <button id="privacy-toggle" class="icon-btn topbar-extra" type="button" title="Hide/show balances" aria-label="Toggle privacy mode">👁️</button>
+          <button id="theme-toggle" class="icon-btn" type="button" title="Toggle day/night theme" aria-label="Toggle day/night theme">🌙</button>
+          <button id="quick-add-btn" class="btn btn-primary btn-sm" type="button">+ Add</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ONBOARDING BANNER -->
+        <section id="onboarding-card" class="card onboarding-card hidden">
+          <div class="card-header">
+            <div>
+              <h2>Finish setting up FINORA</h2>
+              <p class="muted">Configure your currency, monthly income, and first account. You can skip any step.</p>
+            </div>
+            <button id="onboarding-skip" class="btn btn-ghost btn-sm" type="button">Dismiss</button>
+          </div>
+          <form id="onboarding-form" class="grid-form compact">
+            <div class="field">
+              <label for="ob-currency">Preferred currency</label>
+              <select id="ob-currency"></select>
+            </div>
+            <div class="field">
+              <label for="ob-income">Monthly income (optional)</label>
+              <input id="ob-income" type="text" inputmode="decimal" placeholder="e.g. 150000.00" />
+            </div>
+            <div class="field">
+              <label for="ob-salary-day">Salary date (1–31)</label>
+              <input id="ob-salary-day" type="number" min="1" max="31" placeholder="e.g. 25" />
+            </div>
+            <div class="field">
+              <label for="ob-account-name">First account name (optional)</label>
+              <input id="ob-account-name" type="text" placeholder="e.g. Commercial Savings" />
+            </div>
+            <div class="field">
+              <label for="ob-account-bal">Opening balance</label>
+              <input id="ob-account-bal" type="text" inputmode="decimal" placeholder="0.00" />
+            </div>
+            <div class="field field-end">
+              <button class="btn btn-primary" type="submit">Save & continue</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- VIEW: OVERVIEW -->
+        <section id="view-overview" class="view">
+          <div class="toolbar">
+            <div class="field-inline">
+              <label for="dash-period" class="sr-only">Period</label>
+              <select id="dash-period">
+                <option value="today">Today</option>
+                <option value="yesterday">Yesterday</option>
+                <option value="last7">Last 7 days</option>
+                <option value="last30">Last 30 days</option>
+                <option value="this_month" selected>This month</option>
+                <option value="last_month">Last month</option>
+                <option value="last3m">Last 3 months</option>
+                <option value="last6m">Last 6 months</option>
+                <option value="this_year">This year</option>
+                <option value="last_year">Last year</option>
+                <option value="custom">Custom range</option>
+              </select>
+              <input id="dash-start" type="date" class="hidden" aria-label="Start date" />
+              <input id="dash-end" type="date" class="hidden" aria-label="End date" />
+              <button id="dash-apply" class="btn btn-secondary btn-sm hidden" type="button">Apply</button>
+            </div>
+            <div class="quick-actions">
+              <button class="btn btn-secondary btn-sm" data-quick="expense" type="button">- Expense</button>
+              <button class="btn btn-secondary btn-sm" data-quick="income" type="button">+ Income</button>
+              <button class="btn btn-secondary btn-sm" data-quick="transfer" type="button">⇄ Transfer</button>
+              <button class="btn btn-ghost btn-sm" data-goto="accounts" type="button">+ Account</button>
+            </div>
+          </div>
+
+          <div id="missing-rate-banner" class="alert alert-warn hidden"></div>
+
+          <div class="kpi-grid">
+            <div class="card kpi-card kpi-highlight">
+              <div class="kpi-label">Net Worth</div>
+              <div id="kpi-net-worth" class="kpi-value money">—</div>
+              <div class="kpi-sub">Assets minus liabilities</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Available Money</div>
+              <div id="kpi-available" class="kpi-value money">—</div>
+              <div id="kpi-available-sub" class="kpi-sub">Bank + cash</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Period Income</div>
+              <div id="kpi-income" class="kpi-value money text-positive">—</div>
+              <div id="kpi-income-sub" class="kpi-sub">Transfers excluded</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Period Expenses</div>
+              <div id="kpi-expense" class="kpi-value money text-danger">—</div>
+              <div id="kpi-expense-sub" class="kpi-sub">Refunds netted</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Net Cash Flow</div>
+              <div id="kpi-net-flow" class="kpi-value money">—</div>
+              <div id="kpi-savings-rate" class="kpi-sub">Savings rate: —</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Credit Card & Debt</div>
+              <div id="kpi-liabilities" class="kpi-value money text-warn">—</div>
+              <div id="kpi-liabilities-sub" class="kpi-sub">Total liabilities</div>
+            </div>
+          </div>
+
+          <div class="summary-strip card">
+            <div class="strip-item"><span class="muted">Today</span><strong id="strip-today" class="money">—</strong></div>
+            <div class="strip-item"><span class="muted">Last 7d</span><strong id="strip-week" class="money">—</strong></div>
+            <div class="strip-item"><span class="muted">This Month</span><strong id="strip-month" class="money">—</strong></div>
+            <div class="strip-item"><span class="muted">This Year</span><strong id="strip-year" class="money">—</strong></div>
+            <div class="strip-item"><span class="muted">Cash</span><strong id="strip-cash" class="money">—</strong></div>
+            <div class="strip-item"><span class="muted">Bank</span><strong id="strip-bank" class="money">—</strong></div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <h2>Income vs Expenses (6 months)</h2>
+                <span class="pill">Transfers excluded</span>
+              </div>
+              <div id="chart-monthly" class="chart-box"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h2>Expense Breakdown</h2>
+                <span id="breakdown-period-label" class="muted small">This month</span>
+              </div>
+              <div id="chart-categories" class="chart-box"></div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <h2>Financial Insights</h2>
+                <span class="muted small">From your data only</span>
+              </div>
+              <ul id="insights-list" class="insights-list"></ul>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h2>Recent Transactions</h2>
+                <button class="btn btn-ghost btn-sm" data-goto="transactions" type="button">View all →</button>
+              </div>
+              <div id="recent-tx-list" class="tx-compact-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: TRANSACTIONS -->
+        <section id="view-transactions" class="view hidden">
+          <div class="card" id="tx-form-card">
+            <div class="card-header">
+              <h2 id="tx-form-title">Add Transaction</h2>
+              <span id="tx-editing-badge" class="pill pill-accent hidden">Editing</span>
+            </div>
+
+            <div id="tx-form-error" class="alert alert-danger hidden" role="alert"></div>
+
+            <form id="tx-form" novalidate>
+              <input id="tx-edit-id" type="hidden" />
+              <div class="grid-form">
+                <div class="field">
+                  <label for="tx-type">Type</label>
+                  <select id="tx-type" required>
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                    <option value="transfer">Transfer (own accounts)</option>
+                    <option value="refund">Refund</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="tx-amount">Amount</label>
+                  <input id="tx-amount" type="text" inputmode="decimal" required placeholder="0.00" />
+                </div>
+                <div class="field">
+                  <label for="tx-date">Date</label>
+                  <input id="tx-date" type="date" required />
+                </div>
+                <div class="field">
+                  <label for="tx-time">Time (optional)</label>
+                  <input id="tx-time" type="time" />
+                </div>
+                <div class="field">
+                  <label id="tx-account-label" for="tx-account">Account</label>
+                  <select id="tx-account" required></select>
+                </div>
+                <div id="tx-to-account-field" class="field hidden">
+                  <label for="tx-to-account">To Account</label>
+                  <select id="tx-to-account"></select>
+                </div>
+                <div id="tx-category-field" class="field">
+                  <label for="tx-category">Category</label>
+                  <select id="tx-category"></select>
+                </div>
+                <div class="field">
+                  <label for="tx-merchant">Merchant / Recipient</label>
+                  <input id="tx-merchant" type="text" placeholder="e.g. Keells, PickMe, Salary" />
+                </div>
+                <div class="field">
+                  <label for="tx-description">Description</label>
+                  <input id="tx-description" type="text" placeholder="Short note" />
+                </div>
+                <div class="field">
+                  <label for="tx-ref">Reference No. (optional)</label>
+                  <input id="tx-ref" type="text" placeholder="Bank ref" />
+                </div>
+                <div class="field">
+                  <label for="tx-tags">Tags (optional)</label>
+                  <input id="tx-tags" type="text" placeholder="e.g. work, family" />
+                </div>
+                <div class="field">
+                  <label for="tx-status">Status</label>
+                  <select id="tx-status">
+                    <option value="cleared">Cleared</option>
+                    <option value="pending">Pending</option>
+                    <option value="reconciled">Reconciled</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="tx-notes">Notes (optional)</label>
+                <textarea id="tx-notes" rows="2" placeholder="Additional details..."></textarea>
+              </div>
+
+              <div id="tx-split-section" class="split-box hidden">
+                <div class="card-header">
+                  <span class="small"><strong>Split transaction</strong> (optional — split sum must equal amount)</span>
+                  <button id="add-split-row" class="btn btn-ghost btn-sm" type="button">+ Add split row</button>
+                </div>
+                <div id="split-rows"></div>
+                <div id="split-summary" class="small muted"></div>
+              </div>
+
+              <label class="checkbox-row">
+                <input id="tx-remember-merchant" type="checkbox" />
+                <span>Remember this category for future transactions from this merchant</span>
+              </label>
+
+              <div class="form-actions">
+                <button id="tx-submit-btn" class="btn btn-primary" type="submit">Add transaction</button>
+                <button id="tx-cancel-btn" class="btn btn-secondary hidden" type="button">Cancel</button>
+                <button id="tx-toggle-split" class="btn btn-ghost btn-sm" type="button">Split expense</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Transaction History</h2>
+              <div class="toolbar-mini">
+                <button id="export-csv-btn" class="btn btn-secondary btn-sm" type="button">Export CSV</button>
+              </div>
+            </div>
+
+            <div class="filters-row">
+              <input id="filter-q" type="search" placeholder="Search merchant, note, ref..." />
+              <select id="filter-type">
+                <option value="">All types</option>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+                <option value="transfer">Transfer</option>
+                <option value="refund">Refund</option>
+              </select>
+              <select id="filter-account"><option value="">All accounts</option></select>
+              <select id="filter-category"><option value="">All categories</option></select>
+              <input id="filter-start" type="date" aria-label="Filter start date" />
+              <input id="filter-end" type="date" aria-label="Filter end date" />
+              <select id="filter-sort">
+                <option value="date_desc">Newest first</option>
+                <option value="date_asc">Oldest first</option>
+                <option value="amount_desc">Highest amount</option>
+                <option value="amount_asc">Lowest amount</option>
+              </select>
+              <button id="filter-reset" class="btn btn-ghost btn-sm" type="button">Reset</button>
+            </div>
+
+            <div id="tx-table-wrap" class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Details</th>
+                    <th>Account</th>
+                    <th>Category</th>
+                    <th class="num">Amount</th>
+                    <th class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tx-tbody"></tbody>
+              </table>
+            </div>
+            <div id="tx-empty" class="empty-state hidden">No transactions match your filters yet.</div>
+            <div class="pagination">
+              <button id="tx-prev-page" class="btn btn-secondary btn-sm" type="button">← Prev</button>
+              <span id="tx-page-info" class="muted small">Page 1 of 1</span>
+              <button id="tx-next-page" class="btn btn-secondary btn-sm" type="button">Next →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ACCOUNTS -->
+        <section id="view-accounts" class="view hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 id="acc-form-title">Add Account</h2>
+              <label class="checkbox-row compact-check">
+                <input id="show-archived-accounts" type="checkbox" />
+                <span class="small">Show archived</span>
+              </label>
+            </div>
+            <div id="acc-form-error" class="alert alert-danger hidden" role="alert"></div>
+            <form id="acc-form" novalidate>
+              <input id="acc-edit-id" type="hidden" />
+              <div class="grid-form">
+                <div class="field">
+                  <label for="acc-name">Account name</label>
+                  <input id="acc-name" type="text" required placeholder="e.g. HNB Savings, Cash Wallet" />
+                </div>
+                <div class="field">
+                  <label for="acc-type">Account type</label>
+                  <select id="acc-type" required></select>
+                </div>
+                <div class="field">
+                  <label for="acc-bank">Bank / Institution</label>
+                  <select id="acc-bank"></select>
+                </div>
+                <div class="field">
+                  <label for="acc-currency">Currency</label>
+                  <select id="acc-currency"></select>
+                </div>
+                <div class="field">
+                  <label id="acc-opening-label" for="acc-opening">Opening balance</label>
+                  <input id="acc-opening" type="text" inputmode="decimal" placeholder="0.00" />
+                </div>
+                <div class="field">
+                  <label for="acc-masked">Masked number (last 4)</label>
+                  <input id="acc-masked" type="text" placeholder="e.g. •••• 4821" />
+                </div>
+                <div id="acc-limit-field" class="field hidden">
+                  <label for="acc-limit">Credit limit (optional)</label>
+                  <input id="acc-limit" type="text" inputmode="decimal" placeholder="e.g. 250000.00" />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button id="acc-submit-btn" class="btn btn-primary" type="submit">Add account</button>
+                <button id="acc-cancel-btn" class="btn btn-secondary hidden" type="button">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="accounts-grid" class="accounts-grid"></div>
+        </section>
+
+        <!-- VIEW: BUDGETS & GOALS -->
+        <section id="view-budgets" class="view hidden">
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <h2>Create Budget</h2>
+              </div>
+              <div id="budget-error" class="alert alert-danger hidden"></div>
+              <form id="budget-form" class="grid-form compact" novalidate>
+                <div class="field">
+                  <label for="b-name">Budget name</label>
+                  <input id="b-name" type="text" required placeholder="e.g. Groceries, Monthly Total" />
+                </div>
+                <div class="field">
+                  <label for="b-period">Period</label>
+                  <select id="b-period">
+                    <option value="monthly">Monthly</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="annual">Annual</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="b-category">Category (blank = all expenses)</label>
+                  <select id="b-category"><option value="">All expenses</option></select>
+                </div>
+                <div class="field">
+                  <label for="b-amount">Limit amount</label>
+                  <input id="b-amount" type="text" inputmode="decimal" required placeholder="25000.00" />
+                </div>
+                <div class="field field-end">
+                  <button class="btn btn-primary" type="submit">Add budget</button>
+                </div>
+              </form>
+              <div id="budgets-list" class="progress-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Create Financial Goal</h2>
+              </div>
+              <div id="goal-error" class="alert alert-danger hidden"></div>
+              <form id="goal-form" class="grid-form compact" novalidate>
+                <div class="field">
+                  <label for="g-name">Goal name</label>
+                  <input id="g-name" type="text" required placeholder="e.g. Emergency Fund" />
+                </div>
+                <div class="field">
+                  <label for="g-target">Target amount</label>
+                  <input id="g-target" type="text" inputmode="decimal" required placeholder="500000.00" />
+                </div>
+                <div class="field">
+                  <label for="g-saved">Already saved (if not linked)</label>
+                  <input id="g-saved" type="text" inputmode="decimal" placeholder="0.00" />
+                </div>
+                <div class="field">
+                  <label for="g-monthly">Monthly saving plan</label>
+                  <input id="g-monthly" type="text" inputmode="decimal" placeholder="25000.00" />
+                </div>
+                <div class="field">
+                  <label for="g-account">Link to account (no double-count)</label>
+                  <select id="g-account"><option value="">Manual tracking</option></select>
+                </div>
+                <div class="field">
+                  <label for="g-date">Target date</label>
+                  <input id="g-date" type="date" />
+                </div>
+                <div class="field field-end">
+                  <button class="btn btn-primary" type="submit">Add goal</button>
+                </div>
+              </form>
+              <div id="goals-list" class="progress-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SMS IMPORT -->
+        <section id="view-sms" class="view hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Paste Bank SMS Alert</h2>
+                <p class="muted small">Supports BOC, People's, Commercial, HNB, Sampath, NSB, Seylan, NDB, DFCC, NTB, HSBC, SCB, FriMi, Genie. OTPs are automatically blocked and never saved.</p>
+              </div>
+            </div>
+            <div id="sms-error" class="alert alert-danger hidden"></div>
+            <form id="sms-form" novalidate>
+              <div class="grid-form compact">
+                <div class="field">
+                  <label for="sms-bank-hint">Bank hint (optional)</label>
+                  <select id="sms-bank-hint"><option value="">Auto-detect</option></select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="sms-text">Bank SMS text</label>
+                <textarea id="sms-text" rows="3" required placeholder="Paste a transaction alert from your Sri Lankan bank (never paste OTPs or PINs)..."></textarea>
+              </div>
+              <button class="btn btn-primary" type="submit">Parse & review</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Review Queue</h2>
+              <span class="muted small">Nothing is silently discarded</span>
+            </div>
+            <div id="sms-queue" class="sms-queue"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: SETTINGS -->
+        <section id="view-settings" class="view hidden">
+          <div class="two-col">
+            <div class="card">
+              <h2>Profile & Preferences</h2>
+              <div id="settings-error" class="alert alert-danger hidden"></div>
+              <form id="settings-form" class="grid-form compact" novalidate>
+                <div class="field">
+                  <label for="set-name">Display name</label>
+                  <input id="set-name" type="text" required />
+                </div>
+                <div class="field">
+                  <label for="set-currency">Preferred currency</label>
+                  <select id="set-currency"></select>
+                </div>
+                <div class="field">
+                  <label for="set-income">Monthly income target</label>
+                  <input id="set-income" type="text" inputmode="decimal" />
+                </div>
+                <div class="field">
+                  <label for="set-salary-day">Salary date (1–31)</label>
+                  <input id="set-salary-day" type="number" min="1" max="31" />
+                </div>
+                <div class="field field-end">
+                  <button class="btn btn-primary" type="submit">Save preferences</button>
+                </div>
+              </form>
+
+              <hr class="divider" />
+              <h3>Appearance & Privacy</h3>
+              <div class="form-actions">
+                <button id="settings-theme-btn" class="btn btn-secondary" type="button">Toggle Dark / Light</button>
+                <button id="settings-privacy-btn" class="btn btn-secondary" type="button">Toggle Privacy Mode</button>
+                <button id="settings-restart-tour-btn" class="btn btn-secondary" type="button">Restart Onboarding Tour</button>
+              </div>
+
+              <hr class="divider" />
+              <h3>Miss. Finora — Weekly Reports & Notifications</h3>
+              <label class="checkbox-row">
+                <input id="set-weekly-notif" type="checkbox" />
+                <span>Send weekly report system notification (Mondays)</span>
+              </label>
+              <label class="checkbox-row">
+                <input id="set-weekly-email" type="checkbox" />
+                <span>Also email weekly report (requires SMTP server config)</span>
+              </label>
+              <div class="form-actions">
+                <button id="settings-reports-btn" class="btn btn-secondary btn-sm" type="button">Open Weekly Reports</button>
+              </div>
+
+              <hr class="divider" />
+              <h3>Data Portability & Custom Categories</h3>
+              <div class="form-actions">
+                <a class="btn btn-secondary btn-sm" href="/api/transactions/export.csv">Download Transactions CSV</a>
+                <a class="btn btn-secondary btn-sm" href="/api/export.json">Download Full JSON Backup</a>
+              </div>
+              <form id="cat-form" class="grid-form compact mt-md" novalidate>
+                <div class="field">
+                  <label for="cat-name">New category</label>
+                  <input id="cat-name" type="text" placeholder="e.g. Tuition" />
+                </div>
+                <div class="field">
+                  <label for="cat-kind">Kind</label>
+                  <select id="cat-kind">
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cat-icon">Icon</label>
+                  <input id="cat-icon" type="text" value="🏷️" maxlength="4" />
+                </div>
+                <div class="field field-end">
+                  <button class="btn btn-secondary btn-sm" type="submit">Add category</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <h2>Exchange Rates (User-Entered / Indicative)</h2>
+              <p class="muted small">FINORA never fabricates live FX rates. Enter rates you trust to convert foreign currency accounts into your preferred currency.</p>
+              <form id="fx-form" class="grid-form compact" novalidate>
+                <div class="field">
+                  <label for="fx-from">From</label>
+                  <select id="fx-from"></select>
+                </div>
+                <div class="field">
+                  <label for="fx-rate">Rate to base currency</label>
+                  <input id="fx-rate" type="text" inputmode="decimal" placeholder="e.g. 300.50" />
+                </div>
+                <div class="field">
+                  <label for="fx-source">Source</label>
+                  <select id="fx-source">
+                    <option value="user_entered">User entered</option>
+                    <option value="indicative">Indicative</option>
+                    <option value="official">Official</option>
+                  </select>
+                </div>
+                <div class="field field-end">
+                  <button class="btn btn-primary btn-sm" type="submit">Save rate</button>
+                </div>
+              </form>
+              <div id="fx-list" class="mini-list"></div>
+
+              <hr class="divider" />
+              <h3>Recent Security & Audit Log</h3>
+              <div id="audit-list" class="mini-list scroll-y"></div>
+
+              <hr class="divider" />
+              <h3 class="text-danger">Danger Zone</h3>
+              <form id="delete-account-form" class="grid-form compact" novalidate>
+                <div class="field">
+                  <label for="del-password">Confirm password to permanently delete account</label>
+                  <input id="del-password" type="password" placeholder="Your password" />
+                </div>
+                <div class="field field-end">
+                  <button class="btn btn-danger btn-sm" type="submit">Delete account</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button class="bnav-item active" data-view="overview" type="button">
+        <span class="bnav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11L12 3l9 8M5 9.5V21h5v-6h4v6h5V9.5"/></g></svg></span>
+        <small>Home</small>
+      </button>
+      <button class="bnav-item" data-view="transactions" type="button">
+        <span class="bnav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></g></svg></span>
+        <small>Txns</small>
+      </button>
+      <button class="bnav-item" data-view="accounts" type="button">
+        <span class="bnav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-6 9 6zM6 12v6M12 12v6M18 12v6M3 21h18"/></g></svg></span>
+        <small>Accounts</small>
+      </button>
+      <button class="bnav-item" data-view="budgets" type="button">
+        <span class="bnav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 9A9 9 0 1 1 15 3.5M16.5 10.5A5 5 0 1 1 13.5 7.500M12 12l8-8M17 4h3v3"/></g></svg></span>
+        <small>Goals</small>
+      </button>
+      <button class="bnav-item" data-view="sms" type="button">
+        <span class="bnav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2zM12 7v7M9 11l3 3 3-3"/></g></svg></span>
+        <small>SMS</small>
+      </button>
+      <button class="bnav-item" data-view="settings" type="button">
+        <span class="bnav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="19.0,10.1 21.5,10.5 21.5,13.5 19.0,13.9 18.2,15.6 19.8,17.6 17.6,19.8 15.6,18.2 13.9,19.0 13.5,21.5 10.5,21.5 10.1,19.0 8.4,18.2 6.4,19.8 4.2,17.6 5.8,15.6 5.0,13.9 2.5,13.5 2.5,10.5 5.0,10.1 5.8,8.4 4.2,6.4 6.4,4.2 8.4,5.8 10.1,5.0 10.5,2.5 13.5,2.5 13.9,5.0 15.6,5.8 17.6,4.2 19.8,6.4 18.2,8.4"/><circle cx="12" cy="12" r="3"/></g></svg></span>
+        <small>More</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- SMS REVIEW MODAL -->
+  <dialog id="sms-modal" class="modal">
+    <form id="sms-import-form" method="dialog" class="modal-body" novalidate>
+      <div class="card-header">
+        <h2>Confirm SMS Transaction</h2>
+        <button id="sms-modal-close" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="sms-modal-warn" class="alert alert-warn hidden"></div>
+      <p id="sms-modal-raw" class="sms-raw"></p>
+      <input id="sms-event-id" type="hidden" />
+      <div class="grid-form compact">
+        <div class="field">
+          <label for="sms-imp-type">Type</label>
+          <select id="sms-imp-type">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+            <option value="transfer">Transfer</option>
+            <option value="refund">Refund</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sms-imp-amount">Amount</label>
+          <input id="sms-imp-amount" type="text" inputmode="decimal" required />
+        </div>
+        <div class="field">
+          <label for="sms-imp-date">Date</label>
+          <input id="sms-imp-date" type="date" required />
+        </div>
+        <div class="field">
+          <label for="sms-imp-account">Account</label>
+          <select id="sms-imp-account" required></select>
+        </div>
+        <div id="sms-imp-to-wrap" class="field hidden">
+          <label for="sms-imp-to">To account</label>
+          <select id="sms-imp-to"></select>
+        </div>
+        <div id="sms-imp-cat-wrap" class="field">
+          <label for="sms-imp-cat">Category</label>
+          <select id="sms-imp-cat"></select>
+        </div>
+        <div class="field">
+          <label for="sms-imp-merchant">Merchant</label>
+          <input id="sms-imp-merchant" type="text" />
+        </div>
+        <div class="field">
+          <label for="sms-imp-ref">Reference</label>
+          <input id="sms-imp-ref" type="text" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Import transaction</button>
+        <button id="sms-modal-cancel" class="btn btn-secondary" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MISS. FINORA FLOATING ASSISTANT -->
+  <button id="finora-fab" class="finora-fab hidden" type="button" title="Ask Miss. Finora" aria-label="Open Miss. Finora assistant">
+    <span>✨</span>
+    <span class="fab-label">Miss. Finora</span>
+  </button>
+
+  <section id="finora-panel" class="finora-panel hidden" role="dialog" aria-label="Miss. Finora Assistant">
+    <div class="finora-head">
+      <div class="brand">
+        <span class="finora-avatar">MF</span>
+        <div>
+          <div class="brand-name" style="font-size:0.95rem;">Miss. Finora <span id="finora-ai-badge" class="pill" style="font-size:0.65rem;padding:0.08rem 0.4rem;margin-left:0.25rem;">Local</span></div>
+          <div class="brand-sub">Site Guide • Commands • Live AI</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.3rem;">
+        <button id="finora-clear" class="icon-btn" style="width:32px;height:32px;font-size:0.8rem;" type="button" title="Clear chat" aria-label="Clear chat">🗑️</button>
+        <button id="finora-close" class="icon-btn" style="width:32px;height:32px;font-size:0.85rem;" type="button" title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div id="finora-messages" class="finora-messages"></div>
+    <div class="finora-chips">
+      <button class="chip-btn" type="button" data-mf-prompt="/help">/help</button>
+      <button class="chip-btn" type="button" data-mf-prompt="/balance">/balance</button>
+      <button class="chip-btn" type="button" data-mf-prompt="/summary">/summary</button>
+      <button class="chip-btn" type="button" data-mf-prompt="/weekly">/weekly</button>
+      <button class="chip-btn" type="button" data-mf-prompt="/budgets">/budgets</button>
+      <button class="chip-btn" type="button" data-mf-prompt="/tour">/tour</button>
+    </div>
+    <form id="finora-form" class="finora-form" novalidate>
+      <input id="finora-input" type="text" placeholder="Ask Miss. Finora or type /help..." autocomplete="off" />
+      <button class="btn btn-primary btn-sm" type="submit">Send</button>
+    </form>
+  </section>
+
+  <!-- WEEKLY REPORTS MODAL -->
+  <dialog id="reports-modal" class="modal">
+    <div class="modal-body">
+      <div class="card-header">
+        <div>
+          <h2>Miss. Finora — Weekly Reports</h2>
+          <p id="reports-smtp-status" class="muted small"></p>
+        </div>
+        <button id="reports-modal-close" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="form-actions" style="margin-bottom:0.85rem;">
+        <button id="generate-weekly-btn" class="btn btn-primary btn-sm" type="button">Generate Weekly Report Now</button>
+      </div>
+      <div id="reports-list" class="sms-queue"></div>
+    </div>
+  </dialog>
+
+  <script src="/tour.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: finora
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: FINORA_DB_PATH
+        value: /var/data/finora.db
+    disk:
+      name: finora-data
+      mountPath: /var/data
+      sizeGB: 1

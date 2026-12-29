@@ -1,0 +1,395 @@
+/* FINORA Interactive Onboarding Tour — Premium SaaS Glassmorphism */
+
+.tour-root {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  visibility: hidden;
+}
+.tour-root.active {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+/* Welcome Modal Backdrop */
+.tour-welcome-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 920;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+.tour-welcome-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tour-welcome-card {
+  width: min(460px, 100%);
+  max-height: 90dvh;
+  overflow-y: auto;
+  border-radius: 22px;
+  padding: 1.85rem 1.7rem 1.55rem;
+  background: linear-gradient(155deg, rgba(13, 28, 24, 0.96), rgba(5, 10, 9, 0.98));
+  border: 1px solid rgba(184, 219, 211, 0.42);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(184, 219, 211, 0.08) inset,
+    0 0 42px rgba(9, 115, 85, 0.25);
+  color: var(--text);
+  text-align: center;
+  transform: translateY(18px) scale(0.95);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+html[data-theme="light"] .tour-welcome-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.97), rgba(235, 245, 242, 0.98));
+  border-color: rgba(9, 115, 85, 0.34);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.20), 0 0 0 1px rgba(9, 115, 85, 0.08) inset;
+}
+.tour-welcome-backdrop.open .tour-welcome-card {
+  transform: translateY(0) scale(1);
+}
+
+.tour-welcome-badge {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 0.95rem;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  font-size: 1.8rem;
+  background: linear-gradient(135deg, #097355, #000000);
+  border: 1px solid #b8dbd3;
+  color: #ffffff;
+  box-shadow: 0 10px 28px rgba(9, 115, 85, 0.42);
+  animation: tourFloat 3s ease-in-out infinite;
+}
+
+.tour-welcome-card h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+}
+.tour-welcome-card p {
+  margin: 0 0 1.15rem;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.tour-welcome-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-bottom: 1.35rem;
+}
+.tour-welcome-pill {
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--accent-bg);
+  color: var(--accent-strong);
+  border: 1px solid rgba(184, 219, 211, 0.34);
+}
+.tour-welcome-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+@media (max-width: 420px) {
+  .tour-welcome-actions { grid-template-columns: 1fr; }
+}
+
+/* SVG Dimmed Backdrop with Spotlight Cutout */
+.tour-backdrop-svg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 901;
+  opacity: 0;
+  transition: opacity 0.26s ease;
+  pointer-events: auto;
+}
+.tour-root.active .tour-backdrop-svg {
+  opacity: 1;
+}
+
+/* Glowing Animated Spotlight Border */
+.tour-spotlight-ring {
+  position: fixed;
+  z-index: 905;
+  border-radius: 14px;
+  border: 2px solid #b8dbd3;
+  box-shadow:
+    0 0 0 4px rgba(9, 115, 85, 0.28),
+    0 0 28px rgba(184, 219, 211, 0.46),
+    0 0 8px rgba(9, 115, 85, 0.45) inset;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease;
+  animation: tourPulseGlow 2.2s ease-in-out infinite;
+}
+.tour-root.active .tour-spotlight-ring {
+  opacity: 1;
+}
+
+/* Animated Curved SVG Arrow */
+.tour-arrow-svg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 908;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+.tour-root.active .tour-arrow-svg {
+  opacity: 1;
+}
+.tour-arrow-path {
+  fill: none;
+  stroke: #b8dbd3;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 6 6;
+  filter: drop-shadow(0 0 6px rgba(9, 115, 85, 0.78));
+  animation: tourDash 1.2s linear infinite;
+}
+.tour-arrow-head {
+  fill: #b8dbd3;
+  filter: drop-shadow(0 0 6px rgba(9, 115, 85, 0.8));
+}
+
+/* Glassmorphism Tooltip Card */
+.tour-tooltip {
+  position: fixed;
+  z-index: 915;
+  width: min(352px, calc(100vw - 24px));
+  padding: 1.15rem 1.2rem 1rem;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(13, 28, 24, 0.92), rgba(5, 10, 9, 0.95));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(184, 219, 211, 0.36);
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(184, 219, 211, 0.08) inset;
+  color: var(--text);
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  transition:
+    top 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+html[data-theme="light"] .tour-tooltip {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.94), rgba(235, 245, 242, 0.96));
+  border-color: rgba(9, 115, 85, 0.34);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.20), 0 0 0 1px rgba(9, 115, 85, 0.08) inset;
+}
+.tour-root.active .tour-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.tour-tooltip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+.tour-step-counter {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+  background: var(--accent-bg);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+}
+.tour-skip-x {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.tour-skip-x:hover {
+  background: var(--accent-bg);
+  color: var(--text);
+}
+
+.tour-tooltip-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.35rem;
+  font-size: 1.08rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.tour-tooltip-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--accent-bg);
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+.tour-tooltip-body {
+  margin: 0 0 0.85rem;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: var(--text-soft);
+}
+
+/* Animated Progress Bar & Dots */
+.tour-progress-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+  margin-bottom: 0.55rem;
+}
+.tour-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tour-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  margin-bottom: 0.78rem;
+}
+.tour-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: rgba(148, 163, 184, 0.35);
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+.tour-dot.active {
+  width: 20px;
+  background: var(--accent-strong);
+}
+.tour-dot.done {
+  background: var(--accent);
+}
+
+/* Navigation Controls */
+.tour-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.tour-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.tour-skip-btn {
+  padding: 0.38rem 0.55rem;
+  font-size: 0.8rem;
+}
+
+/* Confetti Canvas */
+.tour-confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 950;
+  pointer-events: none;
+}
+
+@keyframes tourFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes tourPulseGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 4px rgba(9, 115, 85, 0.28),
+      0 0 24px rgba(184, 219, 211, 0.42),
+      0 0 8px rgba(9, 115, 85, 0.4) inset;
+  }
+  50% {
+    box-shadow:
+      0 0 0 7px rgba(9, 115, 85, 0.16),
+      0 0 36px rgba(184, 219, 211, 0.65),
+      0 0 10px rgba(9, 115, 85, 0.6) inset;
+  }
+}
+@keyframes tourDash {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (max-width: 480px) {
+  .tour-welcome-card {
+    padding: 1.35rem 1.15rem 1.2rem;
+    border-radius: 18px;
+  }
+  .tour-tooltip {
+    padding: 0.95rem 1rem 0.9rem;
+    border-radius: 16px;
+  }
+  .tour-skip-x {
+    width: 44px;
+    height: 44px;
+  }
+  .tour-nav {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-welcome-badge,
+  .tour-spotlight-ring,
+  .tour-arrow-path {
+    animation: none !important;
+  }
+  .tour-welcome-backdrop,
+  .tour-welcome-card,
+  .tour-backdrop-svg,
+  .tour-spotlight-ring,
+  .tour-tooltip,
+  .tour-progress-fill,
+  .tour-dot {
+    transition: none !important;
+  }
+}
