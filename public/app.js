@@ -1516,7 +1516,10 @@
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
     document.querySelectorAll('[data-goto]').forEach((btn) => {
-      btn.addEventListener('click', () => switchView(btn.dataset.goto));
+      btn.addEventListener('click', () => {
+        switchView(btn.dataset.goto);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     });
     $('quick-add-btn').addEventListener('click', () => {
       resetTxForm();

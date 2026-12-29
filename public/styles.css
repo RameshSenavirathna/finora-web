@@ -698,7 +698,89 @@ html.xmas-mode .brand-mark::after {
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-.content { padding: 1.25rem 1.35rem 3rem; max-width: 1280px; width: 100%; margin: 0 auto; }
+.content { padding: 1.25rem 1.35rem 2rem; max-width: 1280px; width: 100%; margin: 0 auto; flex: 1; }
+
+/* Site & Developer Footer */
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--bg-elev);
+  padding: 2rem 1.35rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+}
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.footer-logo {
+  width: 28px;
+  height: 28px;
+}
+.footer-logo svg {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem 1.15rem;
+}
+.footer-link {
+  border: 0;
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 0.35rem 0.45rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.footer-link:hover {
+  color: var(--accent-strong);
+  background: var(--accent-bg);
+}
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.footer-meta strong { color: var(--text-soft); }
+.footer-mail,
+.auth-dev-footer a {
+  color: var(--accent-strong);
+  text-decoration: none;
+  font-weight: 600;
+}
+.footer-mail:hover,
+.auth-dev-footer a:hover {
+  text-decoration: underline;
+}
+.footer-sep { opacity: 0.55; }
+.auth-dev-footer {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-align: center;
+}
+.auth-dev-footer strong { color: var(--text-soft); }
 
 /* Cards & Grids */
 .card {
@@ -1105,7 +1187,14 @@ html.xmas-mode .brand-mark::after {
   .drawer-quick-toggles { display: grid; }
   .bottom-nav { display: grid; }
   .bnav-item { min-height: 46px; }
-  .content { padding: 0.9rem 0.8rem calc(5.5rem + env(safe-area-inset-bottom)); }
+  .content { padding: 0.9rem 0.8rem 1.5rem; }
+  .site-footer {
+    padding: 1.5rem 0.85rem calc(5.5rem + env(safe-area-inset-bottom));
+  }
+  .footer-link {
+    min-height: 40px;
+    padding: 0.4rem 0.6rem;
+  }
   .card { padding: 0.95rem; border-radius: 14px; }
   .grid-form, .grid-form.compact, .accounts-grid { grid-template-columns: 1fr; }
   .split-row { grid-template-columns: 1fr 1fr; }
@@ -1244,7 +1333,8 @@ html.xmas-mode .brand-mark::after {
 
 /* Extra-small screens (320px - 374px) */
 @media (max-width: 374px) {
-  .content { padding: 0.75rem 0.6rem calc(5.5rem + env(safe-area-inset-bottom)); }
+  .content { padding: 0.75rem 0.6rem 1.25rem; }
+  .site-footer { padding: 1.25rem 0.65rem calc(5.5rem + env(safe-area-inset-bottom)); }
   .card { padding: 0.85rem 0.75rem; }
   .topbar { padding: 0.6rem 0.65rem; }
   #quick-add-btn { padding: 0.4rem 0.6rem; font-size: 0.82rem; }
